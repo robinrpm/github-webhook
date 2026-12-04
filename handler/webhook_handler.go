@@ -51,10 +51,43 @@ func GitHubWebhookHandler(c *gin.Context) {
 	case "push":
 
 		fmt.Println("Push Event Received")
-
-		repository := payload["repository"].(map[string]interface{})
-
-		fmt.Println("Repository:", repository["full_name"])
+	
+		// Repository details
+		repository, ok := payload["repository"].(map[string]interface{})
+		if !ok {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Repository information missing",
+			})
+			return
+		}
+	
+		repoName := repository["full_name"]
+		fmt.Println("Repository:", repoName)
+	
+		// Branch details
+		branch := payload["ref"]
+		fmt.Println("Branch:", branch)
+	
+		// Pusher details
+		pusher, ok := payload["pusher"].(map[string]interface{})
+		if ok {
+			fmt.Println("Pusher:", pusher["name"])
+		}
+	
+		// Commit details
+		commits, ok := payload["commits"].([]interface{})
+		if ok {
+			for _, commitData := range commits {
+	
+				commit, ok := commitData.(map[string]interface{})
+				if !ok {
+					continue
+				}
+	
+				fmt.Println("Commit ID:", commit["id"])
+				fmt.Println("Commit Message:", commit["message"])
+			}
+		}
 
 	case "pull_request":
 

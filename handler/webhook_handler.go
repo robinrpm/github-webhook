@@ -92,10 +92,40 @@ func GitHubWebhookHandler(c *gin.Context) {
 	case "pull_request":
 
 		fmt.Println("Pull Request Event Received")
-
+	
+		// Action
 		action := payload["action"]
-
 		fmt.Println("Action:", action)
+	
+		// Pull request details
+		pullRequest, ok := payload["pull_request"].(map[string]interface{})
+		if !ok {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Pull request information missing",
+			})
+			return
+		}
+	
+		fmt.Println("PR Number:", pullRequest["number"])
+		fmt.Println("PR Title:", pullRequest["title"])
+		fmt.Println("PR State:", pullRequest["state"])
+	
+		// User details
+		user, ok := pullRequest["user"].(map[string]interface{})
+		if ok {
+			fmt.Println("PR Author:", user["login"])
+		}
+	
+		// Branch details
+		head, ok := pullRequest["head"].(map[string]interface{})
+		if ok {
+			fmt.Println("Source Branch:", head["ref"])
+		}
+	
+		base, ok := pullRequest["base"].(map[string]interface{})
+		if ok {
+			fmt.Println("Target Branch:", base["ref"])
+		}
 
 	default:
 

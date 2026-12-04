@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github-webhook/config"
+	"github-webhook/database"
 	"github-webhook/handler"
 
 	"github.com/gin-gonic/gin"
@@ -15,11 +16,21 @@ func main() {
 	// Load configuration
 	cfg := config.LoadConfig()
 
+	if cfg.GithubWebhookSecret == "" {
+		log.Fatal("GITHUB_WEBHOOK_SECRET is missing")
+	}
+	database.ConnectDB()
+	database.MigrateDB()
+
 	// Create Gin router
 	router := gin.Default()
 
 	// Webhook endpoint
-	router.POST("/webhook/github", handler.GitHubWebhookHandler)
+	router.POST(
+		"/webhook/github",
+		handler.VerifyGitHubSignature(cfg.GithubWebhookSecret),
+		handler.GitHubWebhookHandler,
+	)
 
 	// Start server
 	serverAddress := ":" + cfg.Port

@@ -203,7 +203,7 @@ func GitHubWebhookHandler(c *gin.Context) {
 // Process push and pull request events.
 func processGitHubEvent(eventType string, payload map[string]interface{}) error {
 
-	return errors.New("simulated processing failure")
+	// return errors.New("simulated processing failure")
 	switch eventType {
 
 	case "push":
